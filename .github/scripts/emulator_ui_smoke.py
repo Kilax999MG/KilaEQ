@@ -51,7 +51,7 @@ def tap_text(value, root=None, allow_scroll=False):
         tab_y = None
         for i, label in enumerate(order):
             tn, tb = find_text(root,label)
-            if tb and tb[2] > 0 and tb[0] < W:
+            if tb and tb[0] >= 0 and tb[2] <= W:
                 visible.append(i)
                 if tab_y is None: tab_y = (tb[1]+tb[3])//2
         if tab_y is None:
