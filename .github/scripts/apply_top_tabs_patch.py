@@ -57,6 +57,15 @@ rep('''        sys.addView(note);''',
         sys.addView(note);''',
 "system tab")
 
+# Tone and bass controls belong to the EQ tab, not the pitch/tempo page.
+rep('''        toneBar=addSlider(fx,"Tone · warm / bright",0,240,120,v->{dsp.setTone((v-120)/10.0);prefs.edit().putInt("tone",v).apply();applySystemMix();});
+        bassBar=addSlider(fx,"Bass shelf · 0 bis +12 dB",0,120,0,v->{dsp.setBass(v/10.0);prefs.edit().putInt("pcm_bass",v).apply();applySystemMix();});''',
+'''        root=tabPages[2];title("TONE · BASS");LinearLayout tonePanel=panel();
+        toneBar=addSlider(tonePanel,"Tone · warm / bright",0,240,120,v->{dsp.setTone((v-120)/10.0);prefs.edit().putInt("tone",v).apply();applySystemMix();});
+        bassBar=addSlider(tonePanel,"Bass shelf · 0 bis +12 dB",0,120,0,v->{dsp.setBass(v/10.0);prefs.edit().putInt("pcm_bass",v).apply();applySystemMix();});
+        root=tabPages[3];''',
+"move tone and bass to EQ tab")
+
 # Add tab switching and visual selected state.
 methods=r'''
     private void showTab(int index){
