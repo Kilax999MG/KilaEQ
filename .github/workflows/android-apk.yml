@@ -14,6 +14,9 @@ on:
       - '.github/scripts/apply_vertical_fader_lock.py'
       - '.github/scripts/emulator_smoke_test.sh'
       - '.github/scripts/emulator_ui_smoke.py'
+concurrency:
+  group: kila-eq-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
