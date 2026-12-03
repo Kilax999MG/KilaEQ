@@ -67,6 +67,6 @@ jobs:
           path: |
             kila_latest/reconstructed_project/app/build/outputs/apk/debug/app-debug.apk
             apk-sha256.txt
-            KilaEQ-2.1.4-source.zip
+            KilaEQ-2.1.5-source.zip
           if-no-files-found: error
           retention-days: 30
