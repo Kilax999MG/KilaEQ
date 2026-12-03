@@ -59,10 +59,15 @@ class_code=r'''
             paint.setColor(0xAAFFFFFF);paint.setStrokeWidth(dp(2));c.drawPath(trace,paint);
             paint.setStyle(android.graphics.Paint.Style.FILL);paint.setTextSize(dp(10));paint.setColor(0xFF9BAAAD);c.drawText("20 Hz",dp(8),h-dp(8),paint);c.drawText("20 kHz",w-dp(52),h-dp(8),paint);c.drawText(names[mode],dp(8),dp(16),paint);
         }
-        @Override public boolean onTouchEvent(android.view.MotionEvent e){float x=Math.max(0,Math.min(getWidth(),e.getX())),y=Math.max(0,Math.min(getHeight(),e.getY()));
-            if(e.getAction()==android.view.MotionEvent.ACTION_DOWN){base=dsp.getBands();curve=base.clone();trace.reset();trace.moveTo(x,y);lastX=x;lastY=y;applyGesture(x,y);invalidate();return true;}
-            if(e.getAction()==android.view.MotionEvent.ACTION_MOVE){trace.quadTo(lastX,lastY,(lastX+x)/2,(lastY+y)/2);lastX=x;lastY=y;applyGesture(x,y);invalidate();return true;}
-            if(e.getAction()==android.view.MotionEvent.ACTION_UP){trace.lineTo(x,y);applyGesture(x,y);writeCurve();invalidate();performClick();return true;}
+        @Override public boolean onTouchEvent(android.view.MotionEvent e){
+            int action=e.getActionMasked();
+            // The gesture pad owns the full stroke; the parent ScrollView must not steal it.
+            if(action==android.view.MotionEvent.ACTION_DOWN||action==android.view.MotionEvent.ACTION_MOVE)getParent().requestDisallowInterceptTouchEvent(true);
+            if(action==android.view.MotionEvent.ACTION_UP||action==android.view.MotionEvent.ACTION_CANCEL)getParent().requestDisallowInterceptTouchEvent(false);
+            float x=Math.max(0,Math.min(getWidth(),e.getX())),y=Math.max(0,Math.min(getHeight(),e.getY()));
+            if(action==android.view.MotionEvent.ACTION_DOWN){base=dsp.getBands();curve=base.clone();trace.reset();trace.moveTo(x,y);lastX=x;lastY=y;applyGesture(x,y);invalidate();return true;}
+            if(action==android.view.MotionEvent.ACTION_MOVE){trace.quadTo(lastX,lastY,(lastX+x)/2,(lastY+y)/2);lastX=x;lastY=y;applyGesture(x,y);invalidate();return true;}
+            if(action==android.view.MotionEvent.ACTION_UP){trace.lineTo(x,y);applyGesture(x,y);writeCurve();invalidate();performClick();return true;}
             return true;
         }
         @Override public boolean performClick(){super.performClick();return true;}
