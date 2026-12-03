@@ -159,6 +159,8 @@ sh("shell","input","swipe",str(px1+10),str(py2-10),str(px2-10),str(py1+10),"500"
 root = ui()
 assert_text("SOUND MAGIC · GESTURE LAB",root)
 root = tap_text("RESET MAGIC · FLAT",root)
+assert_text("SOUND MAGIC · GESTURE LAB",root)
+sh("shell","pidof","com.kila.audioeq")
 print("PASS Sound Magic modes / gesture pad / reset")
 
 tab("SYSTEM","ANDROID SYSTEM EFFECTS")
