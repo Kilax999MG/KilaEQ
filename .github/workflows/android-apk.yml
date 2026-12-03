@@ -12,6 +12,8 @@ on:
       - '.github/scripts/apply_mixer_desk_finish.py'
       - '.github/scripts/apply_top_tabs_patch.py'
       - '.github/scripts/apply_vertical_fader_lock.py'
+      - '.github/scripts/emulator_smoke_test.sh'
+      - '.github/scripts/emulator_ui_smoke.py'
 permissions:
   contents: read
 jobs:
@@ -59,6 +61,15 @@ jobs:
       - name: Build debug APK
         working-directory: kila_latest/reconstructed_project
         run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Run Android emulator UI and touch regression tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
+          script: bash .github/scripts/emulator_smoke_test.sh
       - name: Verify APK and checksum
         run: |
           APK='kila_latest/reconstructed_project/app/build/outputs/apk/debug/app-debug.apk'
