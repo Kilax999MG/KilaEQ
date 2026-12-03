@@ -41,7 +41,7 @@ def tap(x,y):
     time.sleep(.8)
 
 def tap_text(value, root=None, allow_scroll=False):
-    root = root or ui()
+    root = root if root is not None else ui()
     n,b = find_text(root,value)
     if (not b or b[0] < 0 or b[2] > W or b[1] < 0 or b[3] > H) and allow_scroll:
         # Work out the direction from the currently visible tab range.
@@ -78,14 +78,29 @@ def tap_text(value, root=None, allow_scroll=False):
     return ui()
 
 def assert_text(value, root=None):
-    root = root or ui()
+    root = root if root is not None else ui()
     if not any(n.attrib.get("text") == value for n in nodes(root)):
         raise AssertionError("Expected visible UI text: "+value)
     return root
 
 def tab(name, expected):
     root = ui()
-    root = tap_text(name,root,allow_scroll=True)
+    n,b = find_text(root,name)
+    if not b or b[0] < 0 or b[2] > W:
+        order = ["PLAYER","MIXER","EQ","PITCH/TEMPO","MAGIC","SYSTEM"]
+        if name not in order: raise AssertionError("Unknown tab: "+name)
+        hs = next((node for node in nodes(root) if node.attrib.get("class") == "android.widget.HorizontalScrollView"),None)
+        hb = bounds(hs) if hs is not None else None
+        if not hb: raise AssertionError("Top tab scroller missing; visible text="+repr([n.attrib.get("text") for n in nodes(root) if n.attrib.get("text")]))
+        dm = re.search(r"(?:Physical|Override) density: (\d+)",sh("shell","wm","density"))
+        scale = int(dm.group(1))/160.0 if dm else 2.5
+        index = order.index(name)
+        x = hb[0] + int((1+30+62*index)*scale)
+        y = (hb[1]+hb[3])//2
+        tap(x,y)
+        root = ui()
+    else:
+        root = tap_text(name,root)
     assert_text(expected,root)
     print("PASS tab:",name)
 
@@ -153,8 +168,7 @@ assert_text("ANDROID SYSTEM EFFECTS",root)
 print("PASS system effects page / reset")
 
 # Return to mixer and prove horizontal drags do not alter or steal a vertical fader.
-root = ui()
-root = tap_text("MIXER",root,allow_scroll=True)
+tab("MIXER","MIXER DESK · −127  /  0  /  +127")
 root = ui()
 fader = next((n for n in nodes(root) if n.attrib.get("content-desc","").startswith("SUB Fader")),None)
 if fader is None: raise AssertionError("SUB fader accessibility node missing")
