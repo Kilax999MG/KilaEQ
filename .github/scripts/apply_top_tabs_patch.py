@@ -47,15 +47,15 @@ rep('''        title("PITCH · TONE · TEMPO");''',
         title("PITCH · TONE · TEMPO");''',
 "pitch tab")
 
+rep('''        title("ANDROID SYSTEM EFFECTS");''',
+'''        root=tabPages[5];
+        title("ANDROID SYSTEM EFFECTS");''',
+"system page")
+
 rep('''        title("SOUND MAGIC · GESTURE LAB");''',
 '''        root=tabPages[4];
         title("SOUND MAGIC · GESTURE LAB");''',
 "magic tab")
-
-rep('''        sys.addView(note);''',
-'''        root=tabPages[5];
-        sys.addView(note);''',
-"system tab")
 
 # Tone and bass controls belong to the EQ tab, not the pitch/tempo page.
 rep('''        toneBar=addSlider(fx,"Tone · warm / bright",0,240,120,v->{dsp.setTone((v-120)/10.0);prefs.edit().putInt("tone",v).apply();applySystemMix();});
@@ -87,9 +87,9 @@ rep('''    @Override protected void onResume(){super.onResume();updateRouteStatu
      "tab switch method")
 
 # Keep the selected tab visible and start on the Player tab.
-rep('''        sys.addView(note);
+rep('''        magic.addView(magicFooter);
     }''',
-'''        sys.addView(note);
+'''        magic.addView(magicFooter);
         showTab(0);
     }''',
 "initial tab selection")
