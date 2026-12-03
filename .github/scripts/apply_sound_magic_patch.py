@@ -61,9 +61,9 @@ class_code=r'''
         }
         @Override public boolean onTouchEvent(android.view.MotionEvent e){
             int action=e.getActionMasked();
-            // The gesture pad owns the full stroke; the parent ScrollView must not steal it.
-            if(action==android.view.MotionEvent.ACTION_DOWN||action==android.view.MotionEvent.ACTION_MOVE)getParent().requestDisallowInterceptTouchEvent(true);
-            if(action==android.view.MotionEvent.ACTION_UP||action==android.view.MotionEvent.ACTION_CANCEL)getParent().requestDisallowInterceptTouchEvent(false);
+            // Lock every ancestor container for the full stroke, including the outer page ScrollView.
+            if(action==android.view.MotionEvent.ACTION_DOWN||action==android.view.MotionEvent.ACTION_MOVE)disallowParentIntercept(true);
+            if(action==android.view.MotionEvent.ACTION_UP||action==android.view.MotionEvent.ACTION_CANCEL)disallowParentIntercept(false);
             float x=Math.max(0,Math.min(getWidth(),e.getX())),y=Math.max(0,Math.min(getHeight(),e.getY()));
             if(action==android.view.MotionEvent.ACTION_DOWN){base=dsp.getBands();curve=base.clone();trace.reset();trace.moveTo(x,y);lastX=x;lastY=y;applyGesture(x,y);invalidate();return true;}
             if(action==android.view.MotionEvent.ACTION_MOVE){trace.quadTo(lastX,lastY,(lastX+x)/2,(lastY+y)/2);lastX=x;lastY=y;applyGesture(x,y);invalidate();return true;}
@@ -78,6 +78,7 @@ class_code=r'''
             else {double a=Math.abs(amp);for(int i=0;i<n;i++){double comb=(i%2==0?1:-1)*a;curve[i]=clamp(base[i]+comb);}}
             writeCurve();
         }
+        private void disallowParentIntercept(boolean disallow){android.view.ViewParent parent=getParent();while(parent!=null){parent.requestDisallowInterceptTouchEvent(disallow);parent=parent.getParent();}}
         private double clamp(double v){return Math.max(-24,Math.min(12,v));}
         private void writeCurve(){restoring=true;for(int i=0;i<curve.length;i++){dsp.setBand(i,curve[i]);int v=(int)Math.round(curve[i]*10+240);if(pcmSliders[i]!=null)pcmSliders[i].setProgress(Math.max(0,Math.min(360,v)));prefs.edit().putInt("pcm_band_"+i,Math.max(0,Math.min(360,v))).apply();}restoring=false;}
     }
