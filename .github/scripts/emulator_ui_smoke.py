@@ -44,18 +44,22 @@ def tap_text(value, root=None, allow_scroll=False):
     root = root or ui()
     n,b = find_text(root,value)
     if (not b or b[0] < 0 or b[2] > W or b[1] < 0 or b[3] > H) and allow_scroll:
-        # The top navigation is a horizontal scroller. Swipe only within its row.
-        tab,_ = find_text(root,"PLAYER")
-        if tab is None:
-            tab,_ = find_text(root,"MIXER")
-        if tab is None:
+        # Work out the direction from the currently visible tab range.
+        order = ["PLAYER","MIXER","EQ","PITCH / TEMPO","MAGIC","SYSTEM"]
+        target_index = order.index(value) if value in order else 0
+        visible = []
+        tab_y = None
+        for i, label in enumerate(order):
+            tn, tb = find_text(root,label)
+            if tb and tb[2] > 0 and tb[0] < W:
+                visible.append(i)
+                if tab_y is None: tab_y = (tb[1]+tb[3])//2
+        if tab_y is None:
             raise AssertionError("Could not locate fixed top tab bar")
-        tb = bounds(tab)
-        y = (tb[1]+tb[3])//2
-        swipe_left = not b or b[0] >= 0
+        swipe_left = not visible or target_index > max(visible)
         start_x, end_x = (W-35,45) if swipe_left else (45,W-35)
-        for _ in range(3):
-            sh("shell","input","swipe",str(start_x),str(y),str(end_x),str(y),"300")
+        for _ in range(4):
+            sh("shell","input","swipe",str(start_x),str(tab_y),str(end_x),str(tab_y),"300")
             time.sleep(.5)
             root = ui()
             n,b = find_text(root,value)
@@ -164,6 +168,8 @@ def fader_value():
 sh("shell","input","swipe",str(x1+5),str(cy),str(x2-5),str(cy),"500")
 v,root=fader_value()
 if v not in ("0","+0"): raise AssertionError("Horizontal drag changed fader value: "+v)
+f_after=next((n for n in nodes(root) if n.attrib.get("content-desc","").startswith("SUB Fader")),None)
+if f_after is None or bounds(f_after) != fb: raise AssertionError("Horizontal drag shifted the fader strip")
 print("PASS fader horizontal-lock")
 # Vertical movement toward the top must increase the channel.
 sh("shell","input","swipe",str(cx),str(cy),str(cx),str(y1+10),"500")
