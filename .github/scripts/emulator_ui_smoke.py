@@ -131,7 +131,16 @@ for mode in ("DRAW","ORBIT","WAVE","COMB"):
     root = ui()
     root = tap_text(mode,root)
     assert_text("SOUND MAGIC · GESTURE LAB",root)
-print("PASS Sound Magic mode buttons")
+pad = next((n for n in nodes(root) if n.attrib.get("content-desc") == "Sound Magic Gesture Pad"),None)
+if pad is None: raise AssertionError("Sound Magic gesture pad missing")
+pb = bounds(pad)
+if not pb: raise AssertionError("Sound Magic gesture pad bounds missing")
+px1,py1,px2,py2 = pb
+sh("shell","input","swipe",str(px1+10),str(py2-10),str(px2-10),str(py1+10),"500")
+root = ui()
+assert_text("SOUND MAGIC · GESTURE LAB",root)
+root = tap_text("RESET MAGIC · FLAT",root)
+print("PASS Sound Magic modes / gesture pad / reset")
 
 tab("SYSTEM","ANDROID SYSTEM EFFECTS")
 root = ui()
