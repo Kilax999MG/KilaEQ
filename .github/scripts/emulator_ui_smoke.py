@@ -58,15 +58,19 @@ def tap_text(value, root=None, allow_scroll=False):
             raise AssertionError("Could not locate fixed top tab bar")
         swipe_left = not visible or target_index > max(visible)
         start_x, end_x = (W-35,45) if swipe_left else (45,W-35)
-        for _ in range(4):
-            sh("shell","input","swipe",str(start_x),str(tab_y),str(end_x),str(tab_y),"300")
+        for _ in range(8):
+            sh("shell","input","swipe",str(start_x),str(tab_y),str(end_x),str(tab_y),"650")
             time.sleep(.5)
             root = ui()
             n,b = find_text(root,value)
             if b and b[0] >= 0 and b[2] <= W:
                 break
     if not b:
-        raise AssertionError("UI text not found: "+value)
+        debug=[]
+        for label in ["PLAYER","MIXER","EQ","PITCH / TEMPO","MAGIC","SYSTEM"]:
+            dn,db=find_text(root,label)
+            debug.append((label,db))
+        raise AssertionError("UI text not found: "+value+"; tab bounds="+repr(debug))
     x1,y1,x2,y2=b
     if x2 <= 0 or x1 >= W or y2 <= 0 or y1 >= H:
         raise AssertionError("UI element not on screen: "+value+" "+str(b))
