@@ -33,8 +33,8 @@ helpers='''    private void updatePitchTempoLabels(){
         if(pitchValue!=null)pitchValue.setText(String.format(Locale.US,"%+.1f Halbtöne",pitchSemitones));
         if(tempoValue!=null){double x=1.0+tempoPercent/100.0;tempoValue.setText(String.format(Locale.US,"%.2f× · %+.0f%%",x,tempoPercent));}
     }
-    private void setPitchPreset(double semitones){pitchBar.setProgress(Math.max(0,Math.min(240,(int)Math.round(120+semitones*10))));}
-    private void setTempoPreset(double multiplier){tempoBar.setProgress(Math.max(0,Math.min(150,(int)Math.round((multiplier-.5)*100))));}
+    private void setPitchPreset(double semitones){int progress=Math.max(0,Math.min(240,(int)Math.round(120+semitones*10)));pitchBar.setProgress(progress);pitchSemitones=(progress-120)/10.0;prefs.edit().putInt("pitch",progress).apply();updatePitchTempoLabels();}
+    private void setTempoPreset(double multiplier){int progress=Math.max(0,Math.min(150,(int)Math.round((multiplier-.5)*100)));tempoBar.setProgress(progress);tempoPercent=progress-50;prefs.edit().putInt("tempo",progress).apply();updatePitchTempoLabels();}
     private void togglePitchMode(){preservePitch=!preservePitch;prefs.edit().putBoolean("pitch_lock",preservePitch).apply();updatePitchModeButton();}
     private void updatePitchModeButton(){if(pitchModeButton!=null)pitchModeButton.setText(preservePitch?"PITCH LOCK · ON":"VARISPEED · ON");}
     private void chooseStretchQuality(){String[] names={"FAST · geringe Rechenlast","BALANCED · Standard","HIGH · längere Analysefenster"};new AlertDialog.Builder(this).setTitle("Time-Stretch-Qualität").setSingleChoiceItems(names,stretchQuality,(d,w)->{stretchQuality=w;prefs.edit().putInt("stretch_quality",w).apply();updateQualityButton();d.dismiss();}).setNegativeButton("ABBRECHEN",null).show();}
