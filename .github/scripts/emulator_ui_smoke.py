@@ -43,6 +43,15 @@ def tap(x,y):
 def tap_text(value, root=None, allow_scroll=False):
     root = root if root is not None else ui()
     n,b = find_text(root,value)
+    if value == "RESET MAGIC · FLAT":
+        for _ in range(4):
+            if b and b[1] >= 0 and b[3] <= H:
+                break
+            # Scroll the page from the panel's left padding, outside the gesture pad.
+            sh("shell","input","swipe","24",str(H-220),"24","320","450")
+            time.sleep(.5)
+            root = ui()
+            n,b = find_text(root,value)
     if (not b or b[0] < 0 or b[2] > W or b[1] < 0 or b[3] > H) and allow_scroll:
         # Work out the direction from the currently visible tab range.
         order = ["PLAYER","MIXER","EQ","PITCH/TEMPO","MAGIC","SYSTEM"]
@@ -159,7 +168,7 @@ sh("shell","input","swipe",str(px1+10),str(py2-10),str(px2-10),str(py1+10),"500"
 root = ui()
 assert_text("SOUND MAGIC · GESTURE LAB",root)
 root = tap_text("RESET MAGIC · FLAT",root)
-assert_text("SOUND MAGIC · GESTURE LAB",root)
+if not any(n.attrib.get("content-desc") == "Sound Magic Gesture Pad" for n in nodes(root)): raise AssertionError("Magic page closed after reset")
 sh("shell","pidof","com.kila.audioeq")
 print("PASS Sound Magic modes / gesture pad / reset")
 
