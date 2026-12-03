@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+import re, subprocess, sys, time, xml.etree.ElementTree as ET
+
+ADB = ["adb"]
+def sh(*args, check=True):
+    return subprocess.run(ADB + list(args), check=check, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.strip()
+
+def ui():
+    for _ in range(5):
+        sh("shell", "uiautomator", "dump", "/sdcard/kila-window.xml", check=False)
+        raw = subprocess.run(ADB + ["exec-out", "cat", "/sdcard/kila-window.xml"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            return ET.fromstring(raw.stdout)
+        except Exception:
+            time.sleep(1)
+    raise RuntimeError("Could not read UI hierarchy")
+
+def bounds(node):
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+    return tuple(map(int, m.groups())) if m else None
+
+def screen():
+    m = re.search(r"(\d+)x(\d+)", sh("shell", "wm", "size"))
+    if not m: raise RuntimeError("Cannot determine emulator screen size")
+    return int(m.group(1)), int(m.group(2))
+
+W,H = screen()
+def nodes(root):
+    return list(root.iter())
+
+def find_text(root, value):
+    for n in nodes(root):
+        if n.attrib.get("text") == value:
+            b = bounds(n)
+            if b and b[2] > 0 and b[3] > 0:
+                return n,b
+    return None,None
+
+def tap(x,y):
+    sh("shell","input","tap",str(int(x)),str(int(y)))
+    time.sleep(.8)
+
+def tap_text(value, root=None, allow_scroll=False):
+    root = root or ui()
+    n,b = find_text(root,value)
+    if (not b or b[0] < 0 or b[2] > W or b[1] < 0 or b[3] > H) and allow_scroll:
+        # The top navigation is a horizontal scroller. Swipe only within its row.
+        tab,_ = find_text(root,"PLAYER")
+        if tab is None:
+            tab,_ = find_text(root,"MIXER")
+        if tab is None:
+            raise AssertionError("Could not locate fixed top tab bar")
+        tb = bounds(tab)
+        y = (tb[1]+tb[3])//2
+        for _ in range(3):
+            sh("shell","input","swipe",str(W-35),str(y),str(45),str(y),"300")
+            time.sleep(.5)
+            root = ui()
+            n,b = find_text(root,value)
+            if b and b[0] >= 0 and b[2] <= W:
+                break
+    if not b:
+        raise AssertionError("UI text not found: "+value)
+    x1,y1,x2,y2=b
+    if x2 <= 0 or x1 >= W or y2 <= 0 or y1 >= H:
+        raise AssertionError("UI element not on screen: "+value+" "+str(b))
+    tap((max(0,x1)+min(W,x2))//2,(max(0,y1)+min(H,y2))//2)
+    return ui()
+
+def assert_text(value, root=None):
+    root = root or ui()
+    if not any(n.attrib.get("text") == value for n in nodes(root)):
+        raise AssertionError("Expected visible UI text: "+value)
+    return root
+
+def tab(name, expected):
+    root = ui()
+    root = tap_text(name,root,allow_scroll=True)
+    assert_text(expected,root)
+    print("PASS tab:",name)
+
+# Player controls and picker launch
+root = ui()
+assert_text("POCKET MIXER · PCM PLAYER",root)
+root = tap_text("STOP",root)
+assert_text("GESTOPPT",root)
+root = tap_text("WAV ÖFFNEN",root)
+time.sleep(1)
+sh("shell","input","keyevent","4")
+time.sleep(1)
+sh("shell","pidof","com.kila.audioeq")
+print("PASS player controls / document picker")
+
+# All function pages
+tab("MIXER","MIXER DESK · −127  /  0  /  +127")
+tab("EQ","31-BAND DETAIL · PRESETS · PROFILE")
+root = ui()
+root = tap_text("31-BAND DETAIL · PRESETS · PROFILE",root)
+assert_text("31-BAND DETAIL MIXER",root)
+root = tap_text("FERTIG",root)
+print("PASS 31-band detail dialog")
+
+tab("PITCH / TEMPO","PITCH · TONE · TEMPO")
+root = ui()
+root = tap_text("+7",root)
+assert_text("7.0 st",root)
+root = tap_text("STRETCH QUALITY · BALANCED",root)
+print("PASS pitch preset / quality control")
+
+tab("MAGIC","SOUND MAGIC · GESTURE LAB")
+for mode in ("DRAW","ORBIT","WAVE","COMB"):
+    root = ui()
+    root = tap_text(mode,root)
+    assert_text("SOUND MAGIC · GESTURE LAB",root)
+print("PASS Sound Magic mode buttons")
+
+tab("SYSTEM","ANDROID SYSTEM EFFECTS")
+root = ui()
+root = tap_text("SYSTEM FLAT",root)
+assert_text("ANDROID SYSTEM EFFECTS",root)
+print("PASS system effects page / reset")
+
+# Return to mixer and prove horizontal drags do not alter or steal a vertical fader.
+root = ui()
+root = tap_text("MIXER",root,allow_scroll=True)
+root = ui()
+fader = next((n for n in nodes(root) if n.attrib.get("content-desc","").startswith("SUB Fader")),None)
+if fader is None: raise AssertionError("SUB fader accessibility node missing")
+fb = bounds(fader)
+if not fb: raise AssertionError("SUB fader bounds missing")
+x1,y1,x2,y2=fb
+cx=(x1+x2)//2; cy=(y1+y2)//2
+# Resolve the fader's strip and read its final value label.
+parents={child:parent for parent in root.iter() for child in parent}
+strip=parents.get(fader)
+def fader_value():
+    r=ui()
+    f=next((n for n in nodes(r) if n.attrib.get("content-desc","").startswith("SUB Fader")),None)
+    if f is None: raise AssertionError("SUB fader disappeared")
+    p=parents.get(f)
+    # Rebuild parents for the fresh tree.
+    pp={child:parent for parent in r.iter() for child in parent}
+    p=pp.get(f)
+    if p is None: raise AssertionError("Fader strip missing")
+    vals=[c.attrib.get("text","") for c in list(p) if re.fullmatch(r"[+−-]?\d+",c.attrib.get("text",""))]
+    if not vals: raise AssertionError("Fader value label missing: "+str([c.attrib for c in list(p)]))
+    return vals[-1],r
+# Horizontal movement at the midpoint must leave the value at zero.
+sh("shell","input","swipe",str(x1+5),str(cy),str(x2-5),str(cy),"500")
+v,root=fader_value()
+if v not in ("0","+0"): raise AssertionError("Horizontal drag changed fader value: "+v)
+print("PASS fader horizontal-lock")
+# Vertical movement toward the top must increase the channel.
+sh("shell","input","swipe",str(cx),str(cy),str(cx),str(y1+10),"500")
+v,root=fader_value()
+if not v.startswith("+") and v != "0": raise AssertionError("Vertical drag did not raise fader: "+v)
+if v == "0": raise AssertionError("Vertical drag left fader unchanged")
+print("PASS fader vertical-control:",v)
+root=tap_text("ALL ZERO",root)
+v,root=fader_value()
+if v != "0": raise AssertionError("ALL ZERO failed to reset fader: "+v)
+print("PASS mixer ALL ZERO")
+
+sh("shell","pidof","com.kila.audioeq")
+print("EMULATOR_UI_TESTS=PASS")
