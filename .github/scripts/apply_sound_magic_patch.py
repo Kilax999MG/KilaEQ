@@ -46,7 +46,7 @@ class_code=r'''
         private double[] base=dsp.getBands();
         private double[] curve=dsp.getBands();
         private final String[] names={"DRAW","ORBIT","WAVE","COMB"};
-        SoundMagicPad(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+        SoundMagicPad(Context context){super(context);setLayerType(View.LAYER_TYPE_SOFTWARE,null);setContentDescription("Sound Magic Gesture Pad");}
         void setMode(int m){mode=Math.max(0,Math.min(3,m));invalidate();Toast.makeText(MainActivity.this,"MAGIC · "+names[mode],Toast.LENGTH_SHORT).show();}
         void resetCurve(){base=new double[PcmDspEngine.BAND_COUNT];curve=base.clone();writeCurve();trace.reset();invalidate();}
         @Override protected void onDraw(android.graphics.Canvas c){super.onDraw(c);float w=getWidth(),h=getHeight();paint.setStyle(android.graphics.Paint.Style.FILL);paint.setColor(0xFF0D1518);c.drawRoundRect(0,0,w,h,dp(14),dp(14),paint);
