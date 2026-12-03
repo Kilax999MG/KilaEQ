@@ -1,0 +1,51 @@
+name: Kila EQ Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'KilaEQ_2.1.1_cloud_build_ready.zip'
+      - '.github/workflows/android-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract supplied project archive
+        run: |
+          test -s KilaEQ_2.1.1_cloud_build_ready.zip
+          unzip -q KilaEQ_2.1.1_cloud_build_ready.zip
+          test -d kila_latest/reconstructed_project
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - name: Run JVM regression tests
+        run: bash kila_latest/verification/run_smoke_tests.sh
+      - name: Build debug APK
+        working-directory: kila_latest/reconstructed_project
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Verify APK and checksum
+        run: |
+          APK='kila_latest/reconstructed_project/app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$APK"
+          sha256sum "$APK" | tee apk-sha256.txt
+          file "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KilaEQ-2.1.1-debug-apk
+          path: |
+            kila_latest/reconstructed_project/app/build/outputs/apk/debug/app-debug.apk
+            apk-sha256.txt
+          if-no-files-found: error
+          retention-days: 30
