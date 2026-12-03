@@ -52,8 +52,10 @@ def tap_text(value, root=None, allow_scroll=False):
             raise AssertionError("Could not locate fixed top tab bar")
         tb = bounds(tab)
         y = (tb[1]+tb[3])//2
+        swipe_left = not b or b[0] >= 0
+        start_x, end_x = (W-35,45) if swipe_left else (45,W-35)
         for _ in range(3):
-            sh("shell","input","swipe",str(W-35),str(y),str(45),str(y),"300")
+            sh("shell","input","swipe",str(start_x),str(y),str(end_x),str(y),"300")
             time.sleep(.5)
             root = ui()
             n,b = find_text(root,value)
