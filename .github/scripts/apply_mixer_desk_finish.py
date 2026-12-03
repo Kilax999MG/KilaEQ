@@ -1,3 +1,4 @@
+# CI trigger: centered mixer desk build 2.1.5
 from pathlib import Path
 main=Path("kila_latest/reconstructed_project/app/src/main/java/com/kila/audioeq/MainActivity.java")
 s=main.read_text(encoding="utf-8")
