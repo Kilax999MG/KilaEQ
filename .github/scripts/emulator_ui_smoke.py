@@ -45,7 +45,7 @@ def tap_text(value, root=None, allow_scroll=False):
     n,b = find_text(root,value)
     if (not b or b[0] < 0 or b[2] > W or b[1] < 0 or b[3] > H) and allow_scroll:
         # Work out the direction from the currently visible tab range.
-        order = ["PLAYER","MIXER","EQ","PITCH / TEMPO","MAGIC","SYSTEM"]
+        order = ["PLAYER","MIXER","EQ","PITCH/TEMPO","MAGIC","SYSTEM"]
         target_index = order.index(value) if value in order else 0
         visible = []
         tab_y = None
@@ -67,7 +67,7 @@ def tap_text(value, root=None, allow_scroll=False):
                 break
     if not b:
         debug=[]
-        for label in ["PLAYER","MIXER","EQ","PITCH / TEMPO","MAGIC","SYSTEM"]:
+        for label in ["PLAYER","MIXER","EQ","PITCH/TEMPO","MAGIC","SYSTEM"]:
             dn,db=find_text(root,label)
             debug.append((label,db))
         raise AssertionError("UI text not found: "+value+"; tab bounds="+repr(debug))
@@ -112,7 +112,7 @@ assert_text("31-BAND DETAIL MIXER",root)
 root = tap_text("FERTIG",root)
 print("PASS 31-band detail dialog")
 
-tab("PITCH / TEMPO","PITCH · TONE · TEMPO")
+tab("PITCH/TEMPO","PITCH · TONE · TEMPO")
 root = ui()
 root = tap_text("+7",root)
 assert_text("+7.0 Halbtöne",root)
