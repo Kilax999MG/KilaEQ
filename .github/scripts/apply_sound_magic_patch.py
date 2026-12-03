@@ -78,7 +78,7 @@ class_code=r'''
             else {double a=Math.abs(amp);for(int i=0;i<n;i++){double comb=(i%2==0?1:-1)*a;curve[i]=clamp(base[i]+comb);}}
             writeCurve();
         }
-        private void disallowParentIntercept(boolean disallow){android.view.ViewParent parent=getParent();while(parent!=null){parent.requestDisallowInterceptTouchEvent(disallow);parent=parent.getParent();}}
+        private void disallowParentIntercept(boolean disallow){android.view.ViewParent parent=getParent();for(int depth=0;depth<8&&parent!=null;depth++){parent.requestDisallowInterceptTouchEvent(disallow);parent=parent.getParent();}}
         private double clamp(double v){return Math.max(-24,Math.min(12,v));}
         private void writeCurve(){restoring=true;for(int i=0;i<curve.length;i++){dsp.setBand(i,curve[i]);int v=(int)Math.round(curve[i]*10+240);if(pcmSliders[i]!=null)pcmSliders[i].setProgress(Math.max(0,Math.min(360,v)));prefs.edit().putInt("pcm_band_"+i,Math.max(0,Math.min(360,v))).apply();}restoring=false;}
     }
