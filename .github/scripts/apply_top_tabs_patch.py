@@ -87,9 +87,9 @@ rep('''    @Override protected void onResume(){super.onResume();updateRouteStatu
      "tab switch method")
 
 # Keep the selected tab visible and start on the Player tab.
-rep('''        magic.addView(magicFooter);
+rep('''magicFooter.setPadding(0,dp(8),0,0);magic.addView(magicFooter);
     }''',
-'''        magic.addView(magicFooter);
+'''magicFooter.setPadding(0,dp(8),0,0);magic.addView(magicFooter);
         showTab(0);
     }''',
 "initial tab selection")
