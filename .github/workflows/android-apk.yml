@@ -7,11 +7,12 @@ on:
       - '.github/workflows/android-apk.yml'
       - '.github/scripts/apply_global_mix_patch.py'
       - '.github/scripts/apply_pitch_tempo_patch.py'
+      - '.github/scripts/apply_sound_magic_patch.py'
 permissions:
   contents: read
 jobs:
   build-debug-apk:
-    name: Build Kila EQ 2.1.3
+    name: Build Kila EQ 2.1.4
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -25,6 +26,8 @@ jobs:
         run: python .github/scripts/apply_global_mix_patch.py
       - name: Apply pitch and tempo controls and DSP modes
         run: python .github/scripts/apply_pitch_tempo_patch.py
+      - name: Apply Sound Magic gesture lab and spacious controls
+        run: python .github/scripts/apply_sound_magic_patch.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -51,10 +54,10 @@ jobs:
           sha256sum "$APK" | tee apk-sha256.txt
           file "$APK"
       - name: Package updated source
-        run: zip -qr KilaEQ-2.1.3-source.zip kila_latest
+        run: zip -qr KilaEQ-2.1.4-source.zip kila_latest
       - uses: actions/upload-artifact@v4
         with:
-          name: KilaEQ-2.1.3-build
+          name: KilaEQ-2.1.4-build
           path: |
             kila_latest/reconstructed_project/app/build/outputs/apk/debug/app-debug.apk
             apk-sha256.txt
