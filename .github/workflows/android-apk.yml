@@ -11,11 +11,12 @@ on:
       - '.github/scripts/apply_mixer_desk_patch.py'
       - '.github/scripts/apply_mixer_desk_finish.py'
       - '.github/scripts/apply_top_tabs_patch.py'
+      - '.github/scripts/apply_vertical_fader_lock.py'
 permissions:
   contents: read
 jobs:
   build-debug-apk:
-    name: Build Kila EQ 2.1.6
+    name: Build Kila EQ 2.1.7
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -37,6 +38,8 @@ jobs:
         run: python .github/scripts/apply_mixer_desk_finish.py
       - name: Add fixed top-level function tabs
         run: python .github/scripts/apply_top_tabs_patch.py
+      - name: Lock mixer faders to vertical touch gestures
+        run: python .github/scripts/apply_vertical_fader_lock.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -63,10 +66,10 @@ jobs:
           sha256sum "$APK" | tee apk-sha256.txt
           file "$APK"
       - name: Package updated source
-        run: zip -qr KilaEQ-2.1.6-source.zip kila_latest
+        run: zip -qr KilaEQ-2.1.7-source.zip kila_latest
       - uses: actions/upload-artifact@v4
         with:
-          name: KilaEQ-2.1.6-build
+          name: KilaEQ-2.1.7-build
           path: |
             kila_latest/reconstructed_project/app/build/outputs/apk/debug/app-debug.apk
             apk-sha256.txt
