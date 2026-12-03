@@ -24,3 +24,6 @@ replacement='''        title("MIXER DESK · −127  /  0  /  +127");
         root.addView(button("31-BAND DETAIL · PRESETS · PROFILE",()->showAdvancedEqDialog()));
         LinearLayout hiddenBandCache=new LinearLayout(this);hiddenBandCache.setOrientation(1);hiddenBandCache.setVisibility(View.GONE);for(int i=0;i<PcmDspEngine.BAND_COUNT;i++)addPcmBand(hiddenBandCache,i);root.addView(hiddenBandCache);'''
 rep(old,replacement,"mixer layout")
+
+main.write_text(s,encoding="utf-8")
+print("Saved mixer desk layout and fields")
