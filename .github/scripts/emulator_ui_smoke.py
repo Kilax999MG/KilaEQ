@@ -166,7 +166,7 @@ if not pb: raise AssertionError("Sound Magic gesture pad bounds missing")
 px1,py1,px2,py2 = pb
 sh("shell","input","swipe",str(px1+10),str(py2-10),str(px2-10),str(py1+10),"500")
 root = ui()
-assert_text("SOUND MAGIC · GESTURE LAB",root)
+if not any(n.attrib.get("content-desc") == "Sound Magic Gesture Pad" for n in nodes(root)): raise AssertionError("Magic gesture pad disappeared after stroke")
 root = tap_text("RESET MAGIC · FLAT",root)
 if not any(n.attrib.get("content-desc") == "Sound Magic Gesture Pad" for n in nodes(root)): raise AssertionError("Magic page closed after reset")
 sh("shell","pidof","com.kila.audioeq")
