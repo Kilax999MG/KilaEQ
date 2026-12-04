@@ -1,4 +1,5 @@
 name: Kila EQ Android APK
+# Emulator UI regression: validate gesture-pad touch ownership and mixer fader axes.
 on:
   workflow_dispatch:
   push:
