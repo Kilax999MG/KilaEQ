@@ -44,12 +44,14 @@ def tap_text(value, root=None, allow_scroll=False):
     root = root if root is not None else ui()
     n,b = find_text(root,value)
     if value == "RESET MAGIC · FLAT":
-        for _ in range(4):
+        # The reset control may be below the fold and therefore absent from
+        # the accessibility tree, not merely present with off-screen bounds.
+        for _ in range(6):
             if b and b[1] >= 0 and b[3] <= H:
                 break
-            # Scroll the page from the panel's left padding, outside the gesture pad.
-            sh("shell","input","swipe","24",str(H-220),"24","320","450")
-            time.sleep(.5)
+            # Scroll from the narrow left gutter, outside the custom gesture pad.
+            sh("shell","input","swipe","24",str(H-180),"24","260","550")
+            time.sleep(.6)
             root = ui()
             n,b = find_text(root,value)
     if (not b or b[0] < 0 or b[2] > W or b[1] < 0 or b[3] > H) and allow_scroll:
