@@ -169,8 +169,9 @@ px1,py1,px2,py2 = pb
 sh("shell","input","swipe",str(px1+10),str(py2-10),str(px2-10),str(py1+10),"500")
 root = ui()
 sh("shell","pidof","com.kila.audioeq")
-# A custom View may be omitted from uiautomator accessibility XML while its
-# parent scrolls; verify the page remains interactive via its reset control.
+# Reset is deliberately positioned above the gesture pad, so it must be
+# directly accessible without scrolling through the custom touch surface.
+root = ui()
 root = tap_text("RESET MAGIC · FLAT",root)
 assert_text("RESET MAGIC · FLAT",root)
 sh("shell","pidof","com.kila.audioeq")
