@@ -29,8 +29,9 @@ magic='''sys.addView(note);
         TextView magicHint=text("Mit dem Finger Klangformen zeichnen. Jeder Strich schreibt eine neue 31-Band-Kurve in den Pocket-Mixer.",11,MUTED,false);magicHint.setPadding(0,0,0,dp(8));magic.addView(magicHint);
         LinearLayout magicModes=new LinearLayout(this);final SoundMagicPad magicPad=new SoundMagicPad(this);
         String[] modeNames={"DRAW","ORBIT","WAVE","COMB"};for(int mi=0;mi<modeNames.length;mi++){final int mode=mi;magicModes.addView(button(modeNames[mi],()->magicPad.setMode(mode)),new LinearLayout.LayoutParams(0,-2,1));}magic.addView(magicModes);
-        magicPad.setMinimumHeight(dp(180));LinearLayout.LayoutParams magicPadLp=new LinearLayout.LayoutParams(-1,dp(180));magicPadLp.topMargin=dp(10);magic.addView(magicPad,magicPadLp);
+        // Keep reset immediately reachable without scrolling across the gesture surface.
         magic.addView(button("RESET MAGIC · FLAT",()->magicPad.resetCurve()));
+        magicPad.setMinimumHeight(dp(180));LinearLayout.LayoutParams magicPadLp=new LinearLayout.LayoutParams(-1,dp(180));magicPadLp.topMargin=dp(10);magic.addView(magicPad,magicPadLp);
         TextView magicFooter=text("DRAW = freie EQ-Linie · ORBIT = wandernde Resonanz · WAVE = Wellenform · COMB = Kammfilter-Sound",10,MUTED,false);magicFooter.setPadding(0,dp(8),0,0);magic.addView(magicFooter);
     }'''
 rep(anchor,magic,'sound magic panel')
